@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "site": {
+    "name": "Local Demo Manga",
+    "domain": "127.0.0.1:8765",
+    "displayMode": "collection",
+    "indexUrl": "http://127.0.0.1:8765/index-{page:1}.html",
+    "latestUrl": "http://127.0.0.1:8765/index-1.html",
+    "headers": {
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+      "accept-language": "zh-CN,zh;q=0.9"
+    },
+    "indexRule": {
+      "item": {
+        "selector": ".comic-card"
+      },
+      "title": {
+        "selector": ".title a",
+        "function": "text"
+      },
+      "cover": {
+        "selector": ".cover img",
+        "function": "attr",
+        "param": "data-src"
+      },
+      "url": {
+        "selector": ".title a",
+        "function": "attr",
+        "param": "href"
+      }
+    },
+    "detailRule": {
+      "title": {
+        "selector": ".book-title",
+        "function": "text"
+      },
+      "author": {
+        "selector": ".book-author",
+        "function": "text"
+      },
+      "cover": {
+        "selector": ".book-cover",
+        "function": "attr",
+        "param": "data-src"
+      },
+      "description": {
+        "selector": ".book-desc",
+        "function": "text"
+      },
+      "chapterRule": {
+        "item": {
+          "selector": "#chapters li"
+        },
+        "title": {
+          "selector": "a",
+          "function": "text"
+        },
+        "url": {
+          "selector": "a",
+          "function": "attr",
+          "param": "href"
+        }
+      }
+    },
+    "galleryRule": {
+      "item": {
+        "selector": "#reader img"
+      },
+      "image": {
+        "selector": "this",
+        "function": "attr",
+        "param": "data-src"
+      },
+      "totalPages": {
+        "selector": ".page-count",
+        "function": "text",
+        "regex": "/\\s*(\\d+)",
+        "replacement": "$1"
+      },
+      "chapterPageUrl": "http://127.0.0.1:8765/read/{chapterSlug}/p{page:2}.html"
+    },
+    "ext": {
+      "note": "本地演示规则：只访问 examples/demo-site，不连接任何真实站点。",
+      "searchUnavailable": "本地演示站没有站内搜索。",
+      "imageHeaders": {
+        "referer": "http://127.0.0.1:8765/"
+      }
+    }
+  }
+}

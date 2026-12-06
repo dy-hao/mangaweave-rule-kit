@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local rule work: captured HTML, drafts and personal notes
+samples/
+*.local.json
+
+# Release archives and OS noise
+*.zip
+.DS_Store
+Thumbs.db

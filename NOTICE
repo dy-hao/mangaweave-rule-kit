@@ -1,0 +1,34 @@
+MangaWeave Rule Kit
+Copyright (C) 2026 MangaWeave contributors
+
+This repository is distributed under the GNU General Public License,
+version 3 (GPL-3.0-only). See LICENSE for the complete text.
+
+Scope of this repository
+========================
+
+This repository contains only documentation, an offline validation script
+and a fictional localhost demo site. It contains:
+
+- no production site rules or source catalog;
+- no feed URL, share code, access token or private server address;
+- no real manga, chapter or image content.
+
+The demo site under examples/demo-site is fictional. Its works, chapters
+and images are generated for testing and do not reference any real service.
+
+Third-party notices
+===================
+
+Yealico (https://github.com/puredark/Yealico)
+- License: Apache License 2.0.
+- This kit documents a JSON rule format compatible with Yealico SiteRule
+  concepts. No Yealico source code is included. If a distributor later
+  incorporates Yealico code, retain its copyright and Apache-2.0 notices.
+
+Kotatsu (https://github.com/KotatsuApp/Kotatsu) / Mihon (https://github.com/mihonapp/mihon)
+- No source code, icons or extension code from these projects is included.
+- Their names appear only in general compatibility or design discussion.
+
+Before publishing a release archive, verify that no local samples,
+personal paths, credentials or third-party site content are included.

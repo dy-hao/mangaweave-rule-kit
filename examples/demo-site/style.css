@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f6f8;color:#20242a}
+.site-header{display:flex;gap:12px;align-items:baseline;padding:16px 20px;background:#fff;border-bottom:1px solid #e5e7eb}
+.site-header a{font-weight:700;color:#1f2937;text-decoration:none}
+.site-header span{font-size:12px;color:#9ca3af}
+main{max-width:960px;margin:0 auto;padding:20px}
+.comic-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.comic-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;padding-bottom:12px}
+.comic-card .cover{display:block;background:#eef2f7}
+.comic-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.comic-card .title{margin:12px 14px 4px;font-size:16px}
+.comic-card .title a{color:#111827;text-decoration:none}
+.comic-card .author{margin:0 14px;color:#6b7280;font-size:13px}
+.book-head{display:flex;gap:20px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px}
+.book-cover{width:180px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#eef2f7}
+.book-title{margin:0 0 6px}
+.book-author{color:#6b7280;margin:0 0 12px}
+.book-desc{color:#374151;line-height:1.7;margin:0}
+.chapter-section{margin-top:20px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 18px 18px}
+#chapters{list-style:none;padding:0;margin:0}
+#chapters li{border-bottom:1px solid #f1f3f5}
+#chapters li:last-child{border-bottom:0}
+#chapters a{display:block;padding:14px 2px;color:#1d4ed8;text-decoration:none}
+.reader{padding:0}
+.reader-bar{position:sticky;top:0;background:rgba(255,255,255,.94);padding:10px 16px;border-bottom:1px solid #e5e7eb;font-size:13px;color:#6b7280}
+#reader img{display:block;width:100%;max-width:720px;margin:0 auto;background:#fff}
+.reader-nav{display:flex;gap:12px;justify-content:center;padding:18px}
+.reader-nav a{padding:10px 18px;background:#fff;border:1px solid #d1d5db;border-radius:8px;color:#1f2937;text-decoration:none}
+footer{max-width:960px;margin:0 auto;padding:24px 20px 40px;color:#9ca3af;font-size:12px}

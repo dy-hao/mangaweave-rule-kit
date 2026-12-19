@@ -170,6 +170,11 @@ python scripts/validate_rule.py examples/demo.siterule.json \
 - 章节列表必须写在**章节实际存在的那个页面**上。若详情页只有一个「查看目录」入口，
   用 `photoAlbumLink` 指向二级目录页，`chapterRule` 会作用于二级页；
 - 若章节由异步接口返回、HTML 里没有章节节点，用 `ext.chapterApi`（见 recipes）；
+- `ext.chapterApi` 的 `items` / `title` / `chapterSlug` / `chapterId` / `desc` / `pageItems` / `pageOrder`
+  只支持简化 JSONPath `$.a.b[0].c`（点号取键 + 非负数字下标），不支持 `[*]`、`*` 通配键、`?()` 过滤、
+  `[a:b]` 切片、`..` 递归、`[a,b]` 并集、负数/非数字下标。`items` / `pageItems` 直接指向数组即可
+  （如 `$.results.list`），引擎会自动逐项遍历；写成 `$.results.list[*]` 会让章节静默变成「共 0 话」。
+  其它用 Jayway JSONPath 的 `indexRule` / `searchRule` / `galleryRule.selector` 不受此限制；
 - 章节 `url` 取不到时，阅读器打不开；先用样本页确认章节选择器命中数和 `href`。
 
 ### 4.3 章节 / 阅读段 `galleryRule`

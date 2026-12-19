@@ -152,6 +152,26 @@ document.querySelectorAll(".comic-card").length
 `chapterApi.url` 存在时，`chapterRule.item` 可以不写。校验脚本会提示「章节由接口获取，
 静态样本里没有章节 DOM」，这是正常的。
 
+`chapterApi` 的 `items` / `title` / `chapterSlug` / `chapterId` / `desc` / `pageItems` /
+`pageOrder` 用的是 App 的简化 JSONPath，**只支持 `$.a.b[0].c`（点号取键 + 非负数字下标）**，
+不支持 `[*]`、`*` 通配键、`?()` 过滤、`[a:b]` 切片、`..` 递归、`[a,b]` 并集、负数/非数字下标。
+这些字段读不到时 App 会静默失败（典型表现是详情页「共 0 话」），导入时也看不到提示；
+`validate_rule.py` 和 App 导入 / 编辑会给出 warning。注意：`indexRule` / `searchRule` /
+`galleryRule.selector` 走 Jayway JSONPath，仍可正常使用 `[*]`。
+
+```json
+// 错误：字段应直接指向数组，引擎会自动逐项遍历
+"items": "$.results.list[*]"
+```
+
+```json
+// 正确
+"items": "$.results.list",
+"title": "$.attributes.title",
+"pageItems": "$.data.info.images.images",
+"pageOrder": "$.data.info.images.order"
+```
+
 ### 3.4 章节标题只有「第 N 话」
 
 ```json

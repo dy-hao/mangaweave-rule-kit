@@ -239,6 +239,95 @@ def check_flags(site: dict, rep: Report) -> None:
             rep.warn("site.flags", f"未知 flag：{flag}", "拼写错误时不会生效；确认是引擎支持的 flag")
 
 
+# ---------------------------------------------------------------- chapterApi JSONPath
+
+# 这些字段由 App 的简化 JSONPath 读取器（ImagePayloadDecoder.readJsonPath）直接取值，
+# 只支持 $.a.b[0].c 形式：点号取键 + 非负数字下标。其它选择器走 Jayway JSONPath，不在此列。
+CHAPTER_API_JSON_PATH_FIELDS = (
+    ("items", True),
+    ("title", False),
+    ("chapterSlug", False),
+    ("chapterId", False),
+    ("desc", False),
+    ("pageItems", True),
+    ("pageOrder", True),
+)
+
+_JSONPATH_BRACKET = re.compile(r"\[([^\]]*)\]")
+_JSONPATH_STAR_INDEX = re.compile(r"\[\s*\*\s*\]")
+_JSONPATH_TRAILING_STAR = re.compile(r"(?:\[\s*\*\s*\])+$")
+_JSONPATH_INTEGER = re.compile(r"[-+]?\d+")
+
+
+def _unsupported_json_path(raw: str, array_field: bool) -> list[tuple[str, str]]:
+    """返回简化 JSONPath 中读不到（或语义与 Jayway 不同）的写法；合法路径返回空列表。"""
+    path = raw.strip()
+    problems: list[tuple[str, str]] = []
+    outside = _JSONPATH_BRACKET.sub("", path)
+    if ".." in outside:
+        problems.append(("..（递归下降）", "递归下降请写出完整键路径，例如把 $..chapters 写成 $.data.chapters"))
+    if "?(" in path:
+        problems.append(("?()（过滤表达式）", "过滤表达式请改为具体下标，例如 $.results.list[0]"))
+
+    star_matches = list(_JSONPATH_STAR_INDEX.finditer(path))
+    for match in _JSONPATH_BRACKET.finditer(path):
+        content = match.group(1).strip()
+        if not content:
+            problems.append(("[]（空下标）", "下标不能为空，例如 $.a[0]"))
+            continue
+        if content == "*" or "?" in content:
+            continue  # [*] 与过滤表达式单独处理
+        if ":" in content:
+            problems.append((f"[{content}]（切片）", "切片请改成单个下标，例如 $.a[0]"))
+        elif "," in content:
+            problems.append((f"[{content}]（并集）", "并集请改成单个下标，例如 $.a[0]"))
+        elif _JSONPATH_INTEGER.fullmatch(content):
+            if content.startswith("-"):
+                problems.append((f"[{content}]（负数下标）", "下标只能是非负整数，例如 [-1] 写成 [0]"))
+        elif content.startswith("'") or content.startswith('"'):
+            problems.append((f"[{content}]（引号键）", "带引号的键请改成点号写法，例如 $['results'] 写成 $.results"))
+        else:
+            problems.append((f"[{content}]（非数字下标）", "下标只能是非负整数，例如 $.a[0]"))
+
+    if star_matches:
+        trailing_only = len(star_matches) == 1 and star_matches[0].end() == len(path)
+        if trailing_only:
+            stripped = _JSONPATH_TRAILING_STAR.sub("", path)
+            if array_field:
+                hint = f"去掉尾随的 [*] 写成 {stripped}，引擎会自动逐项遍历数组"
+            else:
+                hint = f"去掉尾随的 [*] 写成 {stripped}；该字段只接收单个值，只有 items/pageItems/pageOrder 指向数组"
+        else:
+            replaced = _JSONPATH_STAR_INDEX.sub("[0]", path)
+            hint = f"简化语法不能自动展开数组，请改用数字下标，例如把 [*] 换成 [0] 写成 {replaced}"
+        problems.append(("[*]（通配下标）", hint))
+    if "*" in outside:
+        problems.append(("*（通配键）", "通配键请写具体键名，例如 $.*.title 写成 $.results.title"))
+    return problems
+
+
+def check_chapter_api_json_paths(chapter_api: dict, rep: Report) -> None:
+    for field, array_field in CHAPTER_API_JSON_PATH_FIELDS:
+        value = chapter_api.get(field)
+        if not isinstance(value, str):
+            continue
+        path = value.strip()
+        if not path:
+            continue
+        problems = _unsupported_json_path(path, array_field)
+        if not problems:
+            continue
+        kinds = "、".join(token for token, _ in problems)
+        hints = "；".join(dict.fromkeys(hint for _, hint in problems))
+        rep.warn(
+            f"ext.chapterApi.{field}",
+            f"JSONPath {path!r} 含有简化读取器不支持的写法：{kinds}。"
+            "chapterApi 的 JSONPath 只支持 “$.a.b[0].c”（点号取键 + 非负数字下标），"
+            "例如 $.data.chapters、$.results.list[0].title。",
+            f"建议：{hints}",
+        )
+
+
 def check_structure(root: dict, rep: Report) -> dict | None:
     if not isinstance(root, dict):
         rep.error("规则", "顶层必须是 JSON 对象")
@@ -334,6 +423,7 @@ def check_structure(root: dict, rep: Report) -> dict | None:
                 rep.warn("ext.chapterApi", "拼不出章节地址", "需要 chapterUrl 或 chapterSlug")
         if chapter_api.get("pageApi") and not chapter_api.get("pageItems"):
             rep.warn("ext.chapterApi.pageItems", "有 pageApi 但缺 pageItems", "图片数组在响应里的 JSON 路径")
+        check_chapter_api_json_paths(chapter_api, rep)
 
     # 阅读规则
     gallery = site.get("galleryRule")

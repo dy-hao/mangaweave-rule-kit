@@ -288,11 +288,31 @@ CSS 细节、函数列表和 JSONPath 写法见 [selectors.md](selectors.md)。
 | `desc` | string | 作品简介，相对根节点 |
 | `pageApi` | string | 图片接口模板，可用 `{mid}` / `{cid}` / `{origin}`；章节 URL 必须带 `mid` 和 `cid` 查询参数 |
 | `pageItems` | string | 图片数组的 JSONPath |
+| `pageOrder` | string | 图片页序数组的 JSONPath，指向与 `pageItems` 等长的整数数组；缺省或非法时保持原始顺序 |
 | `pageDecoder` | string | 图片数据解码器名（引擎内置，按实际填）；不写表示明文数组 |
 | `imageBase` | string | 图片 CDN 前缀；解码结果通常是相对路径 |
 
 `chapterApi.url` 可以替代 `chapterRule.item`；`pageApi` 存在时，章节图片完全由接口决定，
 `galleryRule` 可以不写，校验脚本也会跳过静态图片检查。
+
+### `chapterApi` 的 JSONPath 是简化语法
+
+`items` / `title` / `chapterSlug` / `chapterId` / `desc` / `pageItems` / `pageOrder`
+由 App 的简化读取器直接取值，**只支持 `$.a.b[0].c` 这种“点号取键 + 非负数字下标”**：
+
+- 不支持 `[*]`、`*` 通配键、`?()` 过滤、`[a:b]` 切片、`..` 递归、`[a,b]` 并集、负数/非数字下标；
+- 不支持的写法在 App 里会**静默读不到**（例如章节列表显示「共 0 话」），不会自动遍历或过滤；
+- 导入 / 编辑规则时 App 与 `validate_rule.py` 会对这些字段给出 warning，其它用 Jayway JSONPath 的
+  `indexRule` / `searchRule` / `galleryRule.selector` 不受此限制，仍可正常使用 `[*]`。
+
+| 写法 | 结果 |
+| --- | --- |
+| `"items": "$.results.list[*]"` | 错误：读不到数组，章节为 0；应写作 `"items": "$.results.list"`，引擎会逐项遍历 |
+| `"items": "$.results.list"` | 正确：字段直接指向数组 |
+| `"title": "$.results.list[*].name"` | 错误：不支持在数组上通配；`title` 应相对单个章节对象，例如 `"title": "$.name"` |
+| `"desc": "$.a[0].b"` | 正确：点号取键 + 非负数字下标 |
+| `"pageItems": "$.data.images[?(@.type=='img')]"` | 错误：不支持过滤；请让字段指向已筛选好的数组或写具体下标 |
+| `"pageOrder": "$.data.order"` | 正确：直接指向整数数组 |
 
 ---
 

@@ -159,13 +159,15 @@ document.querySelectorAll(".comic-card").length
 `validate_rule.py` 和 App 导入 / 编辑会给出 warning。注意：`indexRule` / `searchRule` /
 `galleryRule.selector` 走 Jayway JSONPath，仍可正常使用 `[*]`。
 
+错误示例（字段应直接指向数组，引擎会自动逐项遍历）：
+
 ```json
-// 错误：字段应直接指向数组，引擎会自动逐项遍历
 "items": "$.results.list[*]"
 ```
 
+正确示例：
+
 ```json
-// 正确
 "items": "$.results.list",
 "title": "$.attributes.title",
 "pageItems": "$.data.info.images.images",
